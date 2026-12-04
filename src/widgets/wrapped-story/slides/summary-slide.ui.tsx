@@ -3,6 +3,7 @@ import { CSSProperties, ReactNode, useRef } from 'react'
 
 import { wrappedPass } from '@/shared/lib/year-stats'
 
+import { FitText } from './fit-text.ui'
 import { SlideProps } from './types'
 import { useFitScale } from './use-fit-scale'
 
@@ -193,29 +194,26 @@ export const SummarySlide = ({
                   }}
                 >
                   <span style={label}>Backstage-Pass</span>
-                  <span
-                    style={{
-                      fontSize: 20,
-                      fontWeight: 800,
-                      overflowWrap: 'anywhere'
-                    }}
+                  <FitText
+                    minSize={14}
+                    maxSizeFallback={20}
+                    style={{ fontSize: 20, fontWeight: 800 }}
                   >
                     {pass.name}
-                  </span>
+                  </FitText>
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={label}>Rolle</span>
-                <span
+                <FitText
                   className="wrapped-display"
-                  style={{
-                    fontSize: roleSize,
-                    lineHeight: 1.02,
-                    overflowWrap: 'anywhere'
-                  }}
+                  mode="words"
+                  minSize={16}
+                  maxSizeFallback={roleSize}
+                  style={{ fontSize: roleSize, lineHeight: 1.02 }}
                 >
                   {pass.role}
-                </span>
+                </FitText>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>
                   {pass.tagline}
                 </span>
@@ -310,12 +308,15 @@ export const SummarySlide = ({
                 }}
               >
                 <span style={label}>Top-Genre</span>
-                <span
+                <FitText
                   className="wrapped-display"
-                  style={{ fontSize: 20, overflowWrap: 'anywhere' }}
+                  mode="words"
+                  minSize={13}
+                  maxSizeFallback={20}
+                  style={{ fontSize: 20 }}
                 >
                   {pass.genre}
-                </span>
+                </FitText>
               </div>
             </Sticker>
           )}
@@ -338,16 +339,14 @@ export const SummarySlide = ({
                 }}
               >
                 <span style={label}>Stammlokal</span>
-                <span
-                  style={{
-                    fontSize: 17,
-                    fontWeight: 800,
-                    lineHeight: 1.15,
-                    overflowWrap: 'anywhere'
-                  }}
+                <FitText
+                  mode="words"
+                  minSize={12}
+                  maxSizeFallback={17}
+                  style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.15 }}
                 >
                   {pass.venue.name}
-                </span>
+                </FitText>
                 <span style={{ fontSize: 12, fontWeight: 600 }}>
                   {pass.venue.count}× dort
                 </span>

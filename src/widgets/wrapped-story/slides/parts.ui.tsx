@@ -1,10 +1,13 @@
 import { CSSProperties, ReactNode } from 'react'
 
+import { FitText } from './fit-text.ui'
+
+/** Responsive maximum, the px fallback and the smallest allowed size. */
 const DISPLAY_SIZES = {
-  xl: 'clamp(96px, 40vw, 180px)',
-  lg: 'clamp(72px, 28vw, 120px)',
-  md: 'clamp(34px, 11vw, 48px)',
-  sm: 'clamp(26px, 8vw, 36px)'
+  xl: { css: 'clamp(96px, 40vw, 180px)', max: 180, min: 48 },
+  lg: { css: 'clamp(72px, 28vw, 120px)', max: 120, min: 40 },
+  md: { css: 'clamp(34px, 11vw, 48px)', max: 48, min: 22 },
+  sm: { css: 'clamp(26px, 8vw, 36px)', max: 36, min: 18 }
 } as const
 
 interface TextProps {
@@ -13,27 +16,31 @@ interface TextProps {
   style?: CSSProperties
 }
 
-/** Big display text in the theme's display font. */
+/**
+ * Big display text in the theme's display font. Key figures (default) stay
+ * on one line and shrink to fit; with `wrap` the text may break between
+ * words (band / venue names) but never inside a word.
+ */
 export const Display = ({
   children,
   size = 'lg',
   color,
+  wrap = false,
   style
-}: TextProps & { size?: keyof typeof DISPLAY_SIZES }) => (
-  <p
-    className="wrapped-display"
-    style={{
-      margin: 0,
-      fontSize: DISPLAY_SIZES[size],
-      color,
-      overflowWrap: 'anywhere',
-      hyphens: 'auto',
-      ...style
-    }}
-  >
-    {children}
-  </p>
-)
+}: TextProps & { size?: keyof typeof DISPLAY_SIZES; wrap?: boolean }) => {
+  const s = DISPLAY_SIZES[size]
+  return (
+    <FitText
+      className="wrapped-display"
+      mode={wrap ? 'words' : 'line'}
+      minSize={s.min}
+      maxSizeFallback={s.max}
+      style={{ fontSize: s.css, color, ...style }}
+    >
+      {children}
+    </FitText>
+  )
+}
 
 /** Bold lead-in line above or below a big number. */
 export const Kicker = ({ children, color, style }: TextProps) => (
