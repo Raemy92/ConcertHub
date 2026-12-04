@@ -147,7 +147,7 @@ Die Baseline-Befehle erneut ausführen. Bei Build-Tooling-Majors (vite, vite-plu
 
 ### Commits
 
-Ein Commit pro abgeschlossenem Schritt, Conventional Commits (das interaktive `npm run commit` geht hier nicht, also `git commit -m`). Husky/lint-staged laufen lassen, **nie `--no-verify`**:
+Ein Commit pro abgeschlossenem Schritt, Conventional Commits (das interaktive `npm run commit` geht hier nicht, also `git commit -m`). Husky/lint-staged laufen lassen, **nie `--no-verify`**. **Kein `Co-Authored-By`-Trailer** und keine andere Claude-Attribution in den Messages:
 
 - `chore(runtime): upgrade node to 26`
 - `fix(deps): resolve npm audit vulnerabilities`
