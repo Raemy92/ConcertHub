@@ -54,10 +54,7 @@ export const Statistics = () => {
   )
 
   return (
-    <div
-      className="mx-auto"
-      style={{ maxWidth: 720, padding: '8px 16px 80px' }}
-    >
+    <div className="px-4 md:px-0" style={{ paddingTop: 8, paddingBottom: 80 }}>
       <div
         className="flex items-center justify-between"
         style={{ marginBottom: 20, gap: 12 }}
