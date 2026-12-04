@@ -178,6 +178,20 @@ The story SHALL be composed from a fixed catalogue of slides, in this order, eac
 - **WHEN** the viewer rewatches the Wrapped 2026 in January 2027 after attending a concert on 28 December 2026
 - **THEN** that concert is included in all numbers
 
+### Requirement: Key figures stay on one line
+
+Key figures on the slides (year, counts such as concerts or bands, "6×", "CHF 480", "41 Tage", "+2") SHALL always be rendered on a single line; when they do not fit the available width, their font size SHALL shrink until they fit (down to a minimum size). Longer texts (genre, location, band names, the awarded title) MAY wrap between words but SHALL NOT break inside a word. Fitting SHALL be re-evaluated when the available width changes and after web fonts have loaded.
+
+#### Scenario: Year on a narrow phone
+
+- **WHEN** the intro slide shows "2026" on a phone where the year at its maximum size is wider than the slide
+- **THEN** "2026" is shown on one line in a smaller size, without its last digit on a new line
+
+#### Scenario: Long word
+
+- **WHEN** the best month is "September" or the title is "Konzertgänger" and the word does not fit at its maximum size
+- **THEN** the word is set smaller and stays unbroken
+
 ### Requirement: Single-concert variant
 
 When the viewer attended exactly one concert in the year, the story SHALL use a shortened sequence that includes a playful slide acknowledging the single concert, and the awarded title SHALL be "Konzert-Rookie".

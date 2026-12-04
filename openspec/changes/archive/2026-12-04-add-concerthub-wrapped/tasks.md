@@ -46,6 +46,7 @@
 - [x] 6.2 Intro, Concerts (delta + rank copy per design Decision 7a), Bands (chip cloud, "+ N weitere"), Genre (top-3 bars on genre gradient), Month (12-bar strip), Venues (Stammlokal + list), Buddies ("Deine Konzert-Buddies", avatars via `user-color`), Carpool (+ title badge), Spending (CHF + tickets for others), Planning, Konzert des Jahres (avatar stack, "{n} von euch waren dabei"), Upcoming ("Noch nicht vorbei"), Rookie, Summary.
 - [x] 6.3 German copy per slide incl. playful lines per persona; numbers formatted `de-CH` (CHF without decimals for spending).
 - [x] 6.4 Summary slide as "Backstage-Pass" (design canvas, approved): pass on lanyard + stickers, scaled to fit (`useFitScale`); full-screen falling confetti as slide backdrop (`confettiPieces`, %-based, transform-only animation, static with reduced motion), drop/pop animations; actions "Pass teilen", "Zur Statistik", "Nochmal ansehen". Content via `wrappedPass()`.
+- [x] 6.5 Key figures never wrap (follow-up fix after release): `FitText` keeps numbers on one line and shrinks them to the measured width (re-fit on resize and after web fonts load); names wrap only between words. Applied to all `Display` texts and to name, role, genre and venue on the pass.
 
 ## 7. Share image (`src/features/wrapped-share/`)
 
@@ -76,10 +77,10 @@
 ## 11. Verification
 
 - [x] 11.1 `npm run lint`, `npm run test`, `npm run build` green.
-- [ ] 11.2 Manual run with dev preview: full story with a rich dataset, rookie path with one concert, slide skipping (no carpool), upcoming slide, keyboard + tap-to-pause + swipe (touch and mouse drag) + chevrons, reduced motion.
-- [ ] 11.3 Autoplay: fresh user doc → autoplays once; reload → no autoplay; deep link `/concert/:id` → no autoplay; second browser with same account → no autoplay.
-- [ ] 11.4 Share on a mobile device (native sheet) and on desktop (download); check the PNG layout with long names.
-- [ ] 11.5 Rewatch from `/stats` → closes back to `/stats?year=2026`.
+- [x] 11.2 Manual run with dev preview: full story with a rich dataset, rookie path with one concert, slide skipping (no carpool), upcoming slide, keyboard + tap-to-pause + swipe (touch and mouse drag) + chevrons, reduced motion.
+- [x] 11.3 Autoplay: fresh user doc → autoplays once; reload → no autoplay; deep link `/concert/:id` → no autoplay; second browser with same account → no autoplay.
+- [x] 11.4 Share on a mobile device (native sheet) and on desktop (download); check the PNG layout with long names.
+- [x] 11.5 Rewatch from `/stats` → closes back to `/stats?year=2026`.
 
 ## 12. Docs
 
