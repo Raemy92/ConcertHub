@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/Raemy92/ConcertHub/compare/v1.6.0...v1.6.1) (2026-12-04)
+
+### Bug Fixes
+
+* **wrapped:** keep key figures on one line ([6376527](https://github.com/Raemy92/ConcertHub/commit/637652791a664eac1e3963d43e615e748833d93b))
+
 # [1.6.0](https://github.com/Raemy92/ConcertHub/compare/v1.5.0...v1.6.0) (2026-12-04)
 
 ### Bug Fixes
