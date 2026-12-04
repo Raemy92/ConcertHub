@@ -32,8 +32,7 @@ export const isNotificationsSupported = async (): Promise<boolean> => {
 }
 
 export const getCurrentPermission = ():
-  | NotificationPermission
-  | 'unsupported' => {
+  NotificationPermission | 'unsupported' => {
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'unsupported'
   }

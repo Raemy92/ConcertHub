@@ -71,8 +71,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             ? {
                 ...prev,
                 notificationPrefs: data.notificationPrefs as
-                  | NotificationPrefs
-                  | undefined
+                  NotificationPrefs | undefined
               }
             : prev
         )
