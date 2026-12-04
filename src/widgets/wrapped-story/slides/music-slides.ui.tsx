@@ -85,7 +85,9 @@ export const GenreSlide = ({ data, year, style }: SlideProps) => {
   return (
     <>
       <Kicker>Dein Sound {year}</Kicker>
-      <Display size="md">{genreLabel(top.genre)}</Display>
+      <Display size="md" wrap>
+        {genreLabel(top.genre)}
+      </Display>
       <Body color={style.muted} style={{ marginBottom: 14 }}>
         {top.count === data.total
           ? 'An jedem einzelnen Abend. Da weiss jemand, was gefällt.'
@@ -205,7 +207,7 @@ export const VenuesSlide = ({ data, style }: SlideProps) => {
               ? `${count} verschiedene Locations. Aber ein Stammlokal:`
               : 'Eine Location, volle Treue:'}
           </Kicker>
-          <Display size="sm" color={style.accent}>
+          <Display size="sm" color={style.accent} wrap>
             {top.name}
           </Display>
           <Body color={style.muted}>

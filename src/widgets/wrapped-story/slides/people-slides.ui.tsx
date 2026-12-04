@@ -16,7 +16,7 @@ const MAX_STACK = 7
 export const BuddiesSlide = ({ data, style }: SlideProps) => (
   <>
     <Kicker>Mit ihnen warst du am meisten unterwegs</Kicker>
-    <Display size="sm" style={{ lineHeight: 1.05 }}>
+    <Display size="sm" wrap style={{ lineHeight: 1.05 }}>
       Deine Konzert-Buddies
     </Display>
     <ol
@@ -131,7 +131,9 @@ export const ConcertOfTheYearSlide = ({ data, style }: SlideProps) => {
   return (
     <>
       <Eyebrow color={style.accent}>Konzert des Jahres</Eyebrow>
-      <Display size="sm">{concert.band}</Display>
+      <Display size="sm" wrap>
+        {concert.band}
+      </Display>
       <Body>
         {concert.location}, {formatDayMonth(concert.date)}
       </Body>
