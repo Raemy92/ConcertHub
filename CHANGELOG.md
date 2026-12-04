@@ -1,3 +1,17 @@
+# [1.6.0](https://github.com/Raemy92/ConcertHub/compare/v1.5.0...v1.6.0) (2026-12-04)
+
+### Bug Fixes
+
+* **deps:** resolve npm audit vulnerabilities ([6cd402b](https://github.com/Raemy92/ConcertHub/commit/6cd402b57873b1af0dcb8180c2cf980f8a3114f5))
+* **deps:** update firebase-admin to v14 in functions ([982a4db](https://github.com/Raemy92/ConcertHub/commit/982a4dba5f6f81f279f8f17c7ec22729ae00708d))
+* **deps:** update release tooling and patch glob in workbox-build ([d26d05b](https://github.com/Raemy92/ConcertHub/commit/d26d05bc6bee84f863172377207026817c1f2a3b))
+* **layout:** align stats and settings width with concert list on desktop ([782e816](https://github.com/Raemy92/ConcertHub/commit/782e816cc6dde462f32f9d84747ba786a4624bc0))
+* **runtime:** move cloud functions to nodejs24 and align node versions ([eb91f9a](https://github.com/Raemy92/ConcertHub/commit/eb91f9aa747d872c2c879d13c6699bc64f8d2d43))
+
+### Features
+
+* **wrapped:** add ConcertHub Wrapped yearly story ([dd16df6](https://github.com/Raemy92/ConcertHub/commit/dd16df6ea5f27ff008a4b33f317fb24577fbbd57))
+
 # [1.5.0](https://github.com/Raemy92/ConcertHub/compare/v1.4.0...v1.5.0) (2026-07-04)
 
 
