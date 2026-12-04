@@ -24,7 +24,7 @@
     "format": "prettier --check .",
     "format:fix": "prettier --write --list-different .",
     "preview": "vite preview",
-    "prepare": "husky install",
+    "prepare": "husky",
     "commit": "czg",
     "commitlint": "commitlint --edit",
     "semantic-release": "semantic-release",
@@ -88,5 +88,9 @@
     "workbox-build": {
       "glob": "^14.0.7"
     }
+  },
+  "allowScripts": {
+    "@firebase/util": false,
+    "protobufjs": false
   }
 }
