@@ -1,0 +1,175 @@
+@keyframes wrapped-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes wrapped-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wrapped-eq {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.55);
+  }
+}
+
+.wrapped-slide > * {
+  animation: wrapped-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.wrapped-slide > *:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.wrapped-slide > *:nth-child(3) {
+  animation-delay: 0.24s;
+}
+.wrapped-slide > *:nth-child(4) {
+  animation-delay: 0.36s;
+}
+.wrapped-slide > *:nth-child(5) {
+  animation-delay: 0.48s;
+}
+.wrapped-slide > *:nth-child(n + 6) {
+  animation-delay: 0.6s;
+}
+
+.wrapped-eq {
+  transform-origin: bottom;
+  animation: wrapped-eq 1.2s ease-in-out infinite;
+}
+
+.wrapped-display {
+  font-family: var(--wrapped-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-slide > *,
+  .wrapped-eq {
+    animation: none;
+  }
+}
+
+/* Chevron navigation: visible for mouse users, screen-reader-only on touch
+   (touch users swipe). */
+.wrapped-nav {
+  display: flex;
+  position: absolute;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden;
+  clip-path: inset(50%);
+  transform: translateY(-50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wrapped-nav {
+    width: 44px !important;
+    height: 44px !important;
+    overflow: visible;
+    clip-path: none;
+    border-radius: 999px;
+    opacity: 0.7;
+  }
+  .wrapped-nav:hover,
+  .wrapped-nav:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* Summary pass: the card drops in on its lanyard, stickers pop on. */
+@keyframes wrapped-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wrapped-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.wrapped-drop {
+  animation: wrapped-drop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.wrapped-pop {
+  animation: wrapped-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-drop,
+  .wrapped-pop {
+    animation: none;
+  }
+}
+
+/* Full-screen confetti (summary). Transform-only animations stay on the
+   compositor; with reduced motion the pieces keep their static % layout. */
+.wrapped-confetti {
+  position: absolute;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wrapped-confetti {
+    top: -24px !important;
+    will-change: transform;
+    animation: wrapped-confetti-fall var(--confetti-duration) linear
+      var(--confetti-delay) infinite;
+  }
+  .wrapped-confetti-piece {
+    will-change: transform;
+    animation: wrapped-confetti-sway calc(var(--confetti-duration) / 3)
+      ease-in-out var(--confetti-delay) infinite alternate;
+  }
+}
+
+@keyframes wrapped-confetti-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 110vh, 0);
+  }
+}
+
+@keyframes wrapped-confetti-sway {
+  from {
+    transform: translateX(calc(var(--confetti-sway) * -1)) rotate(-35deg);
+  }
+  to {
+    transform: translateX(var(--confetti-sway)) rotate(215deg);
+  }
+}

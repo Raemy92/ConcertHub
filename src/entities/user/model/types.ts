@@ -11,4 +11,6 @@ export interface User {
   photoURL: string | null
   lastLogin?: number
   notificationPrefs?: NotificationPrefs
+  /** Years whose ConcertHub Wrapped the user has already seen. */
+  wrappedSeen?: number[]
 }
