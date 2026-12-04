@@ -1,1 +1,3 @@
 CHANGELOG.md
+# Build output of the Cloud Functions (gitignored in functions/.gitignore)
+functions/lib
