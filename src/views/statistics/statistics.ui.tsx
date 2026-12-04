@@ -1,56 +1,59 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { useAuth } from '@/app/providers/auth.provider'
-import { Concert, concertService } from '@/entities/concert'
-import { Participation, participationService } from '@/entities/participation'
-import { availableYears, computeYearStats } from '@/shared/lib/year-stats'
+import { useYearStatsData } from '@/features/year-stats-data'
+import {
+  availableYears,
+  computeYearStats,
+  isWrappedAvailable
+} from '@/shared/lib/year-stats'
 import { YearStatistics } from '@/widgets/year-statistics'
 
+import { WrappedBanner } from './wrapped-banner.ui'
 import { YearSelector } from './year-selector.ui'
 
 const currentYear = new Date().getFullYear()
 
+const parseYearParam = (value: string | null): number | null => {
+  if (!value || !/^\d{4}$/.test(value)) return null
+  return Number(value)
+}
+
 export const Statistics = () => {
   const { user } = useAuth()
   const viewerUid = user?.uid ?? ''
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const [concerts, setConcerts] = useState<Concert[]>([])
-  const [participations, setParticipations] = useState<Participation[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-  const [selectedYear, setSelectedYear] = useState(currentYear)
-
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError(false)
-    Promise.all([concertService.getAll(), participationService.getAll()])
-      .then(([allConcerts, allParticipations]) => {
-        if (!active) return
-        setConcerts(allConcerts)
-        setParticipations(allParticipations)
-      })
-      .catch((e) => {
-        console.error(e)
-        if (active) setError(true)
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+  const { concerts, participations, loading, error } = useYearStatsData()
+  const [requestedYear, setRequestedYear] = useState(
+    () => parseYearParam(searchParams.get('year')) ?? currentYear
+  )
 
   const years = useMemo(
     () => availableYears(concerts, participations, viewerUid),
     [concerts, participations, viewerUid]
   )
 
+  // `?year=` / a selection only sticks when it is one of the offered years.
+  const selectedYear = years.includes(requestedYear)
+    ? requestedYear
+    : currentYear
+
+  const selectYear = (year: number) => {
+    setRequestedYear(year)
+    setSearchParams({ year: String(year) }, { replace: true })
+  }
+
   const stats = useMemo(
     () => computeYearStats(concerts, participations, viewerUid, selectedYear),
     [concerts, participations, viewerUid, selectedYear]
+  )
+
+  const wrappedAvailable = isWrappedAvailable(
+    selectedYear,
+    new Date(),
+    stats.total
   )
 
   return (
@@ -67,10 +70,14 @@ export const Statistics = () => {
         </h1>
         <YearSelector
           value={selectedYear}
-          onChange={setSelectedYear}
+          onChange={selectYear}
           options={years}
         />
       </div>
+
+      {!loading && !error && wrappedAvailable && (
+        <WrappedBanner year={selectedYear} />
+      )}
 
       {loading ? (
         <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Lädt…</p>

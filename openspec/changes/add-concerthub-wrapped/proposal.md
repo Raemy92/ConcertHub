@@ -6,7 +6,7 @@ It should feel like an event, not a feature: one tap-through story per year, pla
 
 ## What Changes
 
-- Add a full-screen, story-style **Wrapped player** at the new protected route `/wrapped/:year`, rendered **outside** `MainLayout` (no sidebar / header). Instagram-style mechanics: segmented progress bar, auto-advance (~6 s per slide), tap right = next, tap left = back, pause/resume, close, keyboard arrows + Escape on desktop. CSS-only animations, honouring `prefers-reduced-motion`.
+- Add a full-screen, story-style **Wrapped player** at the new protected route `/wrapped/:year`, rendered **outside** `MainLayout` (no sidebar / header). Instagram-style mechanics: segmented progress bar, auto-advance (8 s per slide, 10 s for list-heavy slides), tap anywhere = pause/resume, swipe left/right = next/back, chevron buttons for mouse users, close, keyboard (arrows, Space, Escape) on desktop. CSS-only animations, honouring `prefers-reduced-motion`.
 - Slides in v1 (each slide only appears when it has meaningful data):
   1. Intro ("Dein Konzertjahr {year}")
   2. Concerts attended — plus comparison to the previous year (only when the viewer has data for it) and the viewer's **rank among all users**, naming who is ahead ("Platz 2 von 9. Nur Mara war öfter unterwegs.")
@@ -20,13 +20,13 @@ It should feel like an event, not a feature: one tap-through story per year, pla
   10. Planning style — average days between joining and the concert, most spontaneous join
   11. "Konzert des Jahres" — the viewer's attended concert with the most participants ("11 von euch waren dabei")
   12. "Noch nicht vorbei" — the viewer's still-upcoming concerts of the year (only when there are any; relevant because the Wrapped releases in early/mid December)
-  13. Summary card with an awarded **title** (rule-based persona, e.g. "Fahrdienst-Legende", "Stammgast", "Ticket-Held") and key numbers, with **Teilen**, **Zur Statistik**, **Nochmal ansehen**
+  13. Summary as a playful **Backstage-Pass** on a lanyard with the awarded **title** (rule-based persona, e.g. "Fahrdienst-Legende", "Stammgast", "Ticket-Held") and the key numbers as stickers, with **Pass teilen**, **Zur Statistik**, **Nochmal ansehen**
   - **Rookie variant**: with exactly one attended concert, the story is shortened and includes a cheeky slide ("1 Konzert. Da geht noch was, oder?") and the title "Konzert-Rookie".
 - **Availability & autoplay**: each year has a release date in its theme (2026: **4 December** — i.e. immediately; it becomes visible as soon as it is deployed; later years default to 15 December). From that date a Wrapped exists for every viewer with ≥ 1 attended concert in that year. On the first app start inside the autoplay window (release date → 31 January of the following year), the story **plays automatically once**, tracked per user in Firestore (`users/{uid}.wrappedSeen: number[]`) so it does not replay on a second device. Deep links (e.g. a notification opening `/concert/:id`) are never hijacked.
 - **Live data**: all numbers are computed client-side from current data, so December concerts that happen after release are included automatically when the Wrapped is watched again later.
 - **Entry point in the statistics view**: a "Dein {year}" Wrapped banner above the tiles for the selected year (when available). The view additionally accepts `/stats?year=YYYY` so closing a Wrapped returns to the matching year. No separate menu entry.
 - **Per-year themes**: a small theme registry (`themes/2026.ts`, `fallback.ts`) carries release date, palette, fonts and per-slide backgrounds. Slide content and the player are shared; a new year means a new theme file. Past years keep their own theme forever.
-- **Sharing in v1**: "Teilen" renders the summary as a 1080×1920 PNG (story format) via the Canvas 2D API — no new dependency — and hands it to the Web Share API (`navigator.share({ files })`); where file sharing is unsupported, the PNG is downloaded instead.
+- **Sharing in v1**: "Teilen" renders the Backstage-Pass summary as a 1080×2340 PNG (phone-screen ratio 9:19.5) via the Canvas 2D API — no new dependency — and hands it to the Web Share API (`navigator.share({ files })`); where file sharing is unsupported, the PNG is downloaded instead.
 - Extend `src/shared/lib/year-stats/` with the new pure aggregators (bands, top venue, spending, tickets bought for others, planning style, group rank, concert of the year, upcoming, previous-year delta, persona) so tiles and story share one source of truth.
 
 ## Capabilities

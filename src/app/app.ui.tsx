@@ -16,6 +16,7 @@ import { Login } from '@/views/login'
 import { Register } from '@/views/register'
 import { Settings } from '@/views/settings'
 import { Statistics } from '@/views/statistics'
+import { Wrapped } from '@/views/wrapped'
 
 import { MainLayout } from './layouts/main-layout'
 import { AuthProvider, useAuth } from './providers/auth.provider'
@@ -39,6 +40,15 @@ const App = () => {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          {/* Full-screen story, deliberately outside MainLayout */}
+          <Route
+            path="/wrapped/:year"
+            element={
+              <ProtectedRoute>
+                <Wrapped />
+              </ProtectedRoute>
+            }
+          />
           <Route
             element={
               <ProtectedRoute>

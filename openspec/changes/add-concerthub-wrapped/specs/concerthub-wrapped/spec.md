@@ -93,7 +93,7 @@ When the story player is shown for an available year `Y`, the app SHALL add `Y` 
 
 ### Requirement: Story player interaction
 
-The story player SHALL show a segmented progress bar with one segment per slide, auto-advance each slide after about 6 seconds, and support: tapping the right part of the screen to go forward, tapping the left part to go back, pausing and resuming via a button and by press-and-hold, closing via a close button, and on keyboard devices `→`/`Space` (next), `←` (back) and `Esc` (close). Playback SHALL pause while the document is hidden. The last slide SHALL NOT auto-advance or close by itself.
+The story player SHALL show a segmented progress bar with one segment per slide and auto-advance each slide after 8 seconds (10 seconds for slides showing lists: bands, locations, buddies, upcoming concerts). It SHALL support: tapping anywhere on the slide to pause or resume (with a visible paused indicator), swiping left to go forward and right to go back, previous/next buttons for mouse users (screen-reader accessible on all devices), a pause button and a close button in the header, and on keyboard devices `→` (next), `←` (back), `Space` (pause/resume) and `Esc` (close). Navigating to another slide SHALL resume playback. Playback SHALL pause while the document is hidden. The last slide SHALL NOT auto-advance or close by itself.
 
 #### Scenario: Auto-advance
 
@@ -105,9 +105,19 @@ The story player SHALL show a segmented progress bar with one segment per slide,
 - **WHEN** the user pauses halfway through a slide and resumes later
 - **THEN** the progress segment continues from where it stopped
 
+#### Scenario: Tap anywhere pauses
+
+- **WHEN** the user taps anywhere on a playing slide (outside of buttons)
+- **THEN** playback pauses and a paused indicator is shown, and the next tap resumes playback
+
+#### Scenario: Swipe navigates
+
+- **WHEN** the user swipes left on a slide
+- **THEN** the next slide is shown and playback is running, without toggling pause
+
 #### Scenario: Back on first slide
 
-- **WHEN** the user taps back on the first slide
+- **WHEN** the user navigates back on the first slide
 - **THEN** the first slide stays visible and its progress restarts
 
 #### Scenario: Reduced motion
@@ -205,9 +215,18 @@ Each Wrapped year SHALL be rendered with the theme registered for that year (col
 - **WHEN** a Wrapped is available for a year that has no dedicated theme
 - **THEN** it is rendered with the fallback theme and released on 15 December of that year
 
+### Requirement: Summary as Backstage-Pass
+
+The last slide SHALL present the summary as a playful "Backstage-Pass" on a lanyard: the pass shows "ALL ACCESS", the year, the viewer's initials and first name, the awarded title ("Rolle") with its tagline, chips for bands and locations, and a barcode with the code `CH-WRAPPED-{year}-{concerts, 4 digits}`. Key numbers SHALL appear as stickers around the pass — concerts (always), top genre, most visited location (only with at least two visits), sum of ticket prices, top buddy — each only when it has data. The composition SHALL scale down to fit small screens. Actions: "Pass teilen", "Zur Statistik", "Nochmal ansehen".
+
+#### Scenario: Sticker without data
+
+- **WHEN** the viewer visited every location only once
+- **THEN** no "Stammlokal" sticker is shown
+
 ### Requirement: Share summary as image
 
-The summary slide SHALL offer a "Teilen" action that produces a PNG image in story format (1080×1920) containing the Wrapped year, the viewer's display name, the awarded title and key numbers. If the device supports sharing files via the Web Share API, the image SHALL be handed to the native share sheet; otherwise it SHALL be downloaded as `concerthub-wrapped-{year}.png`. Cancelling the share sheet SHALL NOT show an error.
+The summary slide SHALL offer a "Teilen" action that produces a PNG image in phone-screen proportions (1080×2340, 9:19.5) that matches the "Backstage-Pass" summary slide: the Wrapped year, the viewer's first name and initials, the awarded title with its tagline, the key numbers as stickers, and the app wordmark ("Concert" + accent "hub") in the bottom-left corner. Texts SHALL NOT be cut off: long values wrap and are set smaller; only a value that does not fit even at the minimum size may end with an ellipsis. If the device supports sharing files via the Web Share API, the image SHALL be handed to the native share sheet; otherwise it SHALL be downloaded as `concerthub-wrapped-{year}.png`. Cancelling the share sheet SHALL NOT show an error.
 
 #### Scenario: Native file sharing
 
@@ -226,5 +245,5 @@ The summary slide SHALL offer a "Teilen" action that produces a PNG image in sto
 
 #### Scenario: Long values
 
-- **WHEN** the most visited location has a very long name
-- **THEN** it is shortened with an ellipsis instead of overflowing the image
+- **WHEN** the title is "Genre-Nomade" or the most visited location is "Mühle Hunziken"
+- **THEN** both are shown in full (wrapped or set smaller), not cut off

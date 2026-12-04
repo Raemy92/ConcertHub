@@ -1,4 +1,4 @@
-import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore'
+import { arrayUnion, doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore'
 
 import { db } from '@/shared/api/firebase/config'
 
@@ -32,6 +32,15 @@ export const userService = {
     await setDoc(
       doc(db, USERS_COLLECTION, uid),
       { notificationPrefs: prefs },
+      { merge: true }
+    )
+  },
+
+  /** Adds `year` to `users/{uid}.wrappedSeen` (creating the field if missing). */
+  async markWrappedSeen(uid: string, year: number): Promise<void> {
+    await setDoc(
+      doc(db, USERS_COLLECTION, uid),
+      { wrappedSeen: arrayUnion(year) },
       { merge: true }
     )
   },

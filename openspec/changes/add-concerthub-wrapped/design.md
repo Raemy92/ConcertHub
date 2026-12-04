@@ -44,7 +44,7 @@ A clickable visual draft (11 slides + the statistics entry banner, sample data) 
 
 ### Decision 2: Availability = release date reached AND ≥ 1 attended concert AND year ≥ 2026
 
-**Choice:** `isWrappedAvailable(year, today, total)` is true iff `year >= FIRST_WRAPPED_YEAR (2026)`, `today >= theme(year).releaseDate`, and `total >= 1` (same "attended" predicate as `/stats`: participation + date in year + date strictly past). A direct visit to `/wrapped/:year` that is not available (unreleased, no concerts, non-numeric year) redirects to `/stats?year=:year` (or `/stats` for garbage input).
+**Choice:** `isWrappedAvailable(year, today, total)` is true iff `year >= FIRST_WRAPPED_YEAR (2026)`, `today >= releaseDateFor(year)`, and `total >= 1` (same "attended" predicate as `/stats`: participation + date in year + date strictly past). A direct visit to `/wrapped/:year` that is not available (unreleased, no concerts, non-numeric year) redirects to `/stats?year=:year` (or `/stats` for garbage input).
 
 **Why:** Keeps the "attended" definition identical to the statistics view, and keeps the Wrapped a year-end event rather than something that can be opened in July.
 
@@ -149,24 +149,30 @@ src/widgets/wrapped-story/
   slides/                 default slide components (content + copy)
   themes/
     types.ts              WrappedTheme
-    2026.ts               releaseDate '2026-12-04', palette, fonts, per-slide styles
-    fallback.ts           neutral theme, releaseDate = `${year}-12-15`
-    index.ts              themeForYear(year) => themes[year] ?? fallback(year)
+    2026.ts               palette, fonts, per-slide styles
+    fallback.ts           neutral theme
+    index.ts              themeForYear(year) => themes[year] ?? fallback
+
+src/shared/lib/year-stats/wrapped-availability.ts
+                          WRAPPED_RELEASE_DATES { 2026: '2026-12-04' },
+                          releaseDateFor(year) (default `${year}-12-15`)
 ```
 
-`WrappedTheme = { year, releaseDate, fontHref?, fonts: { display, body }, slides: Record<SlideId, { background, foreground, accent }>, overrides?: Partial<Record<SlideId, Component>>, copy? }`. The player reads styles from the theme via CSS custom properties; a year may also replace a slide component outright via `overrides`.
+`WrappedTheme = { id, fontHref?, fonts: { display, body }, base: SlideStyle, slides: Partial<Record<SlideId, SlideStyle>>, overrides?: Partial<Record<SlideId, Component>> }` with `SlideStyle = { background, foreground, accent, muted }`. The player applies the slide style inline; a year may also replace a slide component outright via `overrides`.
+
+**Release dates are not part of the theme** (deviation found during implementation): the autoplay trigger is a feature and, per the layer rules, must not import widgets. The release dates therefore live next to the availability logic in `shared/lib/year-stats/wrapped-availability.ts`; a new year adds one entry there plus its theme file.
 
 **Why:** Next year's redesign is a new file, and the 2026 look is frozen in its own file forever — exactly the "archive in its original design" requirement. A fallback means a year without a dedicated theme still works.
 
 ### Decision 9: Player mechanics with CSS-driven progress
 
-**Choice:** The current slide's progress segment runs a CSS `@keyframes` width animation (6 s); `onAnimationEnd` advances. Pause = `animation-play-state: paused`, so the bar and the timer can never drift apart. Pause triggers: pause button, press-and-hold (> 200 ms) anywhere, `document.visibilityState === 'hidden'`. Navigation: tap left 30 % = back, right 70 % = next, `←`/`→`/`Space`/`Esc` on desktop. The last slide does not auto-advance or auto-close. `prefers-reduced-motion`: no entrance animations; auto-advance stays (pause is always available). The slide container is `aria-live="polite"` and has an accessible label "Folie n von m".
+**Choice:** The current slide's progress segment runs a CSS `@keyframes` width animation (8 s default; `SlideDef.durationMs` = 10 s for list-heavy slides); `onAnimationEnd` advances. Pause = `animation-play-state: paused`, so the bar and the timer can never drift apart. **Tap anywhere toggles pause** (product decision: 6 s felt short and readers want to stop at will); a centred play icon shows the paused state; `document.hidden` also pauses. Because tapping no longer navigates, **navigation is by horizontal swipe** (pointer events on a full-slide gesture surface with `touch-action: pan-y`; ≥ 40 px, horizontal dominant — works for mouse drag too), chevron buttons (visible on `hover: hover, pointer: fine`, screen-reader-only on touch) and `←`/`→`; `Space` pauses, `Esc` closes. Any user navigation resumes playback. Press-and-hold was dropped as redundant. The last slide does not auto-advance or auto-close. `prefers-reduced-motion`: no entrance animations; auto-advance stays (pause is always available). The slide container is `aria-live="polite"` and has an accessible label "Folie n von m".
 
 **Why:** No timer/animation drift, no library, and identical behaviour on all browsers.
 
 ### Decision 10: Share image drawn with Canvas 2D, shared as a file
 
-**Choice:** `features/wrapped-share` renders the summary to a 1080×1920 canvas (story aspect ratio) using the theme palette and fonts (`await document.fonts.load(...)` first; fall back to the system stack if the font cannot load). It draws: "ConcertHub Wrapped {year}", the viewer's display name + persona, and six key numbers (Konzerte, Bands, Top-Genre, Stammlokal, Top-Buddy, Ausgaben). Long strings are ellipsized to their box width via `measureText`. `canvas.toBlob('image/png')` → `File('concerthub-wrapped-{year}.png')`. A new helper `shareOrDownloadImage(file, { title, text })` in `shared/lib/share/` uses `navigator.share({ files })` when `navigator.canShare({ files })` is true, otherwise downloads via an object URL; result type `'shared' | 'downloaded' | 'cancelled' | 'failed'` with a small toast/feedback in the UI.
+**Choice:** `features/wrapped-share` renders the summary to a **1080×2340** canvas (phone-screen ratio 9:19.5 — product feedback: 9:16 looked off on phones) using the theme palette and fonts (`await document.fonts.load(...)` first; system fallback otherwise). Drawing happens in the design's 390 × 845 coordinate space (`ctx.scale`), so the image matches the in-app "Backstage-Pass" summary 1:1: header "ConcertHub Wrapped {year}", the pass on its lanyard (initials, first name, role = persona, tagline, chips, barcode `CH-WRAPPED-{year}-{total}`), the stickers (Konzerte, Top-Genre, Stammlokal, Ticketpreise stamp, Top-Buddy), confetti, and bottom-left the app wordmark "Concert" + accent "hub" pill (no app icon — it is about to be replaced). Long strings are never cut: `fitText` wraps on spaces and after hyphens and shrinks the font step by step; only below the minimum size is the last allowed line ellipsized. The pass content comes from `wrappedPass()` in `shared/lib/year-stats/wrapped-copy.ts`, shared with the slide. Sticker/pass colours are a `PassPalette` on the theme. `canvas.toBlob('image/png')` → `File('concerthub-wrapped-{year}.png')`. A new helper `shareOrDownloadImage(file, { title, text })` in `shared/lib/share/` uses `navigator.share({ files })` when `navigator.canShare({ files })` is true, otherwise downloads via an object URL; result type `'shared' | 'downloaded' | 'cancelled' | 'failed'` with a small toast/feedback in the UI.
 
 **Why:** `html-to-image`-style DOM capture would add a dependency and is unreliable on Safari with web fonts and gradients. The card is simple enough to draw by hand, and the output is deterministic and testable at the layout-function level.
 

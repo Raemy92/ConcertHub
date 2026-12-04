@@ -6,6 +6,7 @@ import { useAuth } from '@/app/providers/auth.provider'
 import { Concert, concertService } from '@/entities/concert'
 import { Participation, participationService } from '@/entities/participation'
 import { ConcertForm } from '@/features/concert-form'
+import { useWrappedAutoplay } from '@/features/wrapped-autoplay'
 import { Modal } from '@/shared/ui'
 import { AppSidebar } from '@/widgets/app-sidebar'
 import { ConcertDetails } from '@/widgets/concert-details'
@@ -23,6 +24,8 @@ export const MainLayout = () => {
   const { user } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+
+  useWrappedAutoplay(user?.uid)
 
   const [query, setQuery] = useState('')
   const [navOpen, setNavOpen] = useState(false)
