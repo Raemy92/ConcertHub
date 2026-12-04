@@ -34,7 +34,10 @@ Schlägt ein Teil fehl (offline, `node_modules` fehlt), das im Report vermerken 
 
 Nicht aus dem Gedächtnis beantworten, sondern nachschauen:
 
-1. **Cloud Functions Runtime-Support**: Welche `nodejsXX`-Runtimes sind für Cloud Functions (2nd gen) GA, welche deprecated / decommissioned? Quelle: <https://cloud.google.com/functions/docs/runtime-support> (per web-fetch). Ziel-Runtime = höchste **GA**-Version, die gleichzeitig Node-LTS ist. Ist die gewünschte Node-Version (z. B. 26) dort noch nicht GA, die höchste GA-Version nehmen und das im Report klar sagen.
+1. **Cloud Functions Runtime-Support**: Welche `nodejsXX`-Runtimes sind für Cloud Functions (2nd gen) GA, welche deprecated / decommissioned? Ziel-Runtime = höchste **GA**-Version, die gleichzeitig Node-LTS ist. Ist die gewünschte Node-Version (z. B. 26) noch nicht GA, die höchste GA-Version nehmen und das im Report klar sagen. Quellen, in dieser Reihenfolge:
+   - **Firebase CLI selbst** (zuverlässig, funktioniert auch ohne Web-Zugriff, und genau diese Liste entscheidet beim Deploy): `npm pack firebase-tools@latest` in ein eigenes, leeres Scratchpad-Verzeichnis, entpacken (`tar -xzf`), dann `package/lib/deploy/functions/runtimes/supported/types.js` lesen (nur lesen, nichts daraus ausführen). Dort stehen pro Runtime `status` (GA/beta/deprecated), `deprecationDate`, `decommissionDate`.
+   - ergänzend <https://docs.cloud.google.com/functions/docs/runtime-support> per web-fetch, falls verfügbar
+   - Ist das `decommissionDate` der aktuell konfigurierten Runtime erreicht, sind keine Deploys mehr möglich. Das im Report ausdrücklich sagen.
 2. **GitHub Actions**: aktuelle Major-Versionen der verwendeten Actions, z. B. `gh api repos/actions/checkout/releases/latest --jq .tag_name` (analog `actions/setup-node`).
 3. **Firebase CLI**: `npm view firebase-tools version` (ist nicht als devDependency installiert, wird global oder per `npx` genutzt).
 
@@ -48,7 +51,7 @@ Jede Erkenntnis bekommt genau eine Priorität. Gleichartige Funde zu **einer Zei
 - **high**-Lücke in einer prod-Abhängigkeit (`prod: true`). Root-prod landet im Browser-Bundle, `functions`-prod läuft serverseitig mit Admin-Rechten. Beides zählt.
 - **high**-Lücke in Tools, die in CI mit Secrets laufen (`semantic-release`, `@semantic-release/*`, `@actions/*`, `undici` in dieser Kette), weil der Release-Job `GITHUB_TOKEN` mit `contents: write` hat
 - Node-Runtime eines Deploy-/CI-Ziels (`firebase.json` runtime, Workflow `node-version`) ist **EOL** oder in < 3 Monaten EOL, bzw. die Cloud-Functions-Runtime ist deprecated
-- `npm audit signatures` meldet ungültige/fehlende Signaturen
+- `npm audit signatures` meldet ungültige/fehlende Signaturen (`auditSignatures.status` = `signature-problem`). Bei `fetch-error` einmal wiederholen; bleibt es dabei, als 🟡 mit betroffenem Paket melden, nicht als 🔴
 - `.env`-Dateien mit echten Werten sind getrackt (`.env.example` ist ok)
 
 ### 🟡 Empfohlen
@@ -60,6 +63,8 @@ Jede Erkenntnis bekommt genau eine Priorität. Gleichartige Funde zu **einer Zei
 - veraltete Major-Versionen von GitHub Actions (alte Actions laufen oft auf alten Node-Runtimes)
 - `lsProblems` (extraneous / invalid / missing)
 - veraltetes `caniuse-lite`/Browserslist (`npx update-browserslist-db@latest`)
+- `unreviewedInstallScripts` (npm ≥ 11.20): jedes gelistete Install-Script lesen und dann in `allowScripts` per `npm install-scripts approve|deny <pkg>` entscheiden, im root **und** in `functions`. Nur erlauben, was für Build/Laufzeit nötig ist (z. B. native Binaries). Bisher bewusst verweigert: `@firebase/util` (nur für App Hosting mit `FIREBASE_WEBAPP_CONFIG`) und `protobufjs` (gibt nur eine Versionswarnung aus).
+- Husky-/Hook-Deprecations, die beim Committen angezeigt werden
 
 ### 🟢 Optional
 
@@ -68,6 +73,13 @@ Jede Erkenntnis bekommt genau eine Priorität. Gleichartige Funde zu **einer Zei
 - Folgeanpassungen nach Runtime-Wechsel, z. B. `functions/tsconfig.json` `target` anheben
 
 Lücken, die nur per Major-Sprung fixbar sind (`fix` enthält `(MAJOR)`), behalten ihre Sicherheits-Priorität. In der Spalte „Risiko“ wird der Major-Sprung vermerkt.
+
+### Fallstricke beim Bewerten
+
+- **`npm audit` schlägt manchmal ein Downgrade als „Fix“ vor** (z. B. `firebase@9.14.0`, `semantic-release@21`, `vite-plugin-pwa@1.1.0`). Das nie übernehmen. Stattdessen prüfen, ob die neueste Version der Elternkette die verwundbare Abhängigkeit los ist (`npm view <parent>@latest dependencies`).
+- **Lücken in gebündelten Abhängigkeiten** (z. B. `tar`, `minimatch` innerhalb von `npm`, das `@semantic-release/npm` mitbringt) lassen sich per `overrides` nicht erreichen. Als „upstream, nicht behebbar“ markieren.
+- **Prod-Lücke ≠ im Browser-Bundle**: Bei Paketen, die nur in Node laufen (z. B. `@grpc/grpc-js` unter `firebase`), mit `grep -rl <paket> dist/` prüfen, ob es überhaupt ausgeliefert wird. Wenn nicht: Priorität senken und das begründen.
+- `npm audit` lädt bei jedem Lauf die neuesten Advisories. Nach `npm audit fix` können neue Lücken auftauchen, die beim Scan noch nicht bekannt waren.
 
 ## Schritt 4: Report
 
@@ -102,11 +114,14 @@ Mit `AskUserQuestion` eine Frage stellen (Header „Umfang“). In der descripti
 1. Working tree muss sauber sein. Sonst stoppen und nachfragen.
 2. Branch von `develop` (Gitflow des Repos: `develop` → `main`):
    `git switch develop && git pull --ff-only && git switch -c chore/dependency-update-<YYYY-MM-DD>`
+   Scheitert `git pull` (z. B. SSH-Key in der Shell nicht verfügbar), mit dem lokalen `develop` weiterarbeiten, aber vorher `git rev-parse develop origin/develop` vergleichen und dem Nutzer sagen, dass nicht frisch gefetcht wurde.
 3. **Baseline** messen, bevor irgendetwas geändert wird, damit vorbestehende Fehler nicht als Regression gelten:
    - `npm run lint`
    - `npm run test`
    - `npx vite build` (nicht `npm run build`, das formatiert das ganze Repo um)
    - `npm --prefix functions run build`
+   - `npx tsc --noEmit -p .` (Typecheck inkl. `vite.config.ts`; der Vite-Build selbst prüft keine Typen)
+   - `npx prettier --check .`
 
 ### Reihenfolge
 
@@ -125,7 +140,7 @@ Jeweils nur die gewählten Zeilen:
 
 ### Gate nach jedem Schritt
 
-Die vier Baseline-Befehle erneut ausführen. Neue Fehler:
+Die Baseline-Befehle erneut ausführen. Bei Build-Tooling-Majors (vite, vite-plugin-pwa) zusätzlich das Precache-Manifest in `dist/sw.js` mit dem Stand vorher vergleichen und `vite` + `vite preview` kurz per `curl` anfragen (danach die Server wieder stoppen). Neue Fehler:
 
 - klein und klar im Scope (z. B. umbenannte Option) → beheben
 - sonst Schritt zurückrollen (`git restore` für Manifest + Lockfile, dann `npm ci`) und als „zurückgestellt“ mit Grund notieren

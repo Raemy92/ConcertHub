@@ -146,13 +146,18 @@ async function inspectPackage(dir) {
     return result
   }
 
-  const [auditAll, auditProd, outdated, signatures, ls] = await Promise.all([
-    run('npm audit --json', cwd),
-    run('npm audit --omit=dev --json', cwd),
-    hasModules ? run('npm outdated --json --long', cwd) : Promise.resolve(null),
-    hasModules ? run('npm audit signatures', cwd) : Promise.resolve(null),
-    hasModules ? run('npm ls --depth=0 --json', cwd) : Promise.resolve(null)
-  ])
+  const [auditAll, auditProd, outdated, signatures, ls, scripts] =
+    await Promise.all([
+      run('npm audit --json', cwd),
+      run('npm audit --omit=dev --json', cwd),
+      hasModules
+        ? run('npm outdated --json --long', cwd)
+        : Promise.resolve(null),
+      hasModules ? run('npm audit signatures', cwd) : Promise.resolve(null),
+      hasModules ? run('npm ls --depth=0 --json', cwd) : Promise.resolve(null),
+      // npm >= 11.20: dependency install scripts not yet approved/denied in allowScripts
+      hasModules ? run('npm install-scripts ls', cwd) : Promise.resolve(null)
+    ])
 
   result.audit = summariseAudit(parseJsonOutput(auditAll))
   const prod = summariseAudit(parseJsonOutput(auditProd))
@@ -162,6 +167,12 @@ async function inspectPackage(dir) {
 
   const installed = parseJsonOutput(ls)?.dependencies ?? {}
   result.lsProblems = parseJsonOutput(ls)?.problems ?? []
+  result.allowScripts = pkg.allowScripts ?? null
+  result.unreviewedInstallScripts = scripts
+    ? scripts.code === 0 || /unreviewed|allowScripts/.test(scripts.stdout)
+      ? (scripts.stdout.match(/^s+S+@S+ (.+)$/gm) ?? []).map((l) => l.trim())
+      : 'npm install-scripts not supported by this npm version'
+    : null
 
   const outdatedJson = outdated ? (parseJsonOutput(outdated) ?? {}) : {}
   result.outdated = Object.entries(outdatedJson).map(([name, o]) => ({
@@ -197,8 +208,18 @@ async function inspectPackage(dir) {
   result.deprecatedDirect = deprecated.filter(Boolean)
 
   if (signatures) {
+    const sigText = `${signatures.stdout}
+${signatures.stderr}`
     result.auditSignatures = {
       exitCode: signatures.code,
+      // FETCH_ERROR = registry/network problem while fetching keys or
+      // attestations, NOT an invalid signature. Retry before escalating.
+      status:
+        signatures.code === 0
+          ? 'ok'
+          : /FETCH_ERROR|ETIMEDOUT|ECONNRESET|EAI_AGAIN/.test(sigText)
+            ? 'fetch-error'
+            : 'signature-problem',
       output: (signatures.stdout || signatures.stderr)
         .split('\n')
         .slice(0, 20)
